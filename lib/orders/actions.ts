@@ -1,6 +1,6 @@
 'use server'
 
-import { desc, eq, and, count, sql } from 'drizzle-orm'
+import { desc, eq, and, count, sql, gte } from 'drizzle-orm'
 
 import { db } from '@/lib/db'
 import { orders, orderItems } from '@/lib/db/schema'
@@ -17,6 +17,7 @@ export interface OrderStats {
   pending: number
   active: number    // assigned + picked_up
   delivered: number
+  cancelled: number
 }
 
 /* ---------- Create order ---------- */
@@ -88,9 +89,42 @@ export async function getSellerOrders(sellerId: string): Promise<OrderWithItems[
   return rows.map((o) => ({ ...o, items: itemsByOrder.get(o.id) ?? [] }))
 }
 
-/* ---------- Seller: stats ---------- */
+/* ---------- Seller: orders per day (last N days) ---------- */
 
-export async function getSellerStats(sellerId: string): Promise<OrderStats> {
+export interface DailyOrderCount { date: string; orders: number; revenue: number }
+
+export async function getSellerOrdersPerDay(
+  sellerId: string,
+  days = 7,
+): Promise<DailyOrderCount[]> {
+  const since = new Date()
+  since.setDate(since.getDate() - days + 1)
+  since.setHours(0, 0, 0, 0)
+
+  const rows = await db
+    .select({
+      date:    sql<string>`date(${orders.createdAt}, 'unixepoch')`,
+      count:   count(),
+      revenue: sql<number>`coalesce(sum(case when ${orders.status} = 'delivered' then 1 else 0 end), 0)`,
+    })
+    .from(orders)
+    .where(and(eq(orders.sellerId, sellerId), gte(orders.createdAt, since)))
+    .groupBy(sql`date(${orders.createdAt}, 'unixepoch')`)
+    .orderBy(sql`date(${orders.createdAt}, 'unixepoch')`)
+
+  const map = new Map(rows.map(r => [r.date, r]))
+  const result: DailyOrderCount[] = []
+  for (let i = 0; i < days; i++) {
+    const d = new Date(since)
+    d.setDate(d.getDate() + i)
+    const key = d.toISOString().slice(0, 10)
+    const row = map.get(key)
+    result.push({ date: key, orders: row?.count ?? 0, revenue: row?.revenue ?? 0 })
+  }
+  return result
+}
+
+/* ---------- Seller: stats ---------- */export async function getSellerStats(sellerId: string): Promise<OrderStats> {
   const rows = await db
     .select({ status: orders.status, n: count() })
     .from(orders)
@@ -109,6 +143,7 @@ export async function getSellerStats(sellerId: string): Promise<OrderStats> {
     pending:   map['pending']   ?? 0,
     active:    (map['assigned'] ?? 0) + (map['picked_up'] ?? 0),
     delivered: map['delivered'] ?? 0,
+    cancelled: map['cancelled'] ?? 0,
   }
 }
 

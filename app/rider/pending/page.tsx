@@ -38,6 +38,12 @@ export default function RiderPendingPage() {
 
   if (loading || !user || user.role !== 'rider') return <PageLoader />
 
+  // Guard: if rider hasn't submitted documents yet, send them to onboarding
+  if (!user.nationalId || !user.idFrontDataUrl) {
+    router.replace('/onboarding/rider')
+    return <PageLoader />
+  }
+
   const firstName = user.name.split(' ')[0]
   const status    = user.riderStatus ?? 'pending'
 

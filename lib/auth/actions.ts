@@ -121,23 +121,63 @@ export async function completeSellerOnboarding(
 
 /* --------------------------- Rider onboarding -------------------------- */
 
+export interface RiderOnboardingData {
+  // Personal
+  area:          string
+  photoDataUrl?: string
+
+  // Identity
+  nationalId:     string
+  idFrontDataUrl: string
+  idBackDataUrl:  string
+
+  // Vehicle
+  vehicleType:   string
+  plateNumber?:  string
+  vehicleRegistrationNumber?: string
+  vehiclePhotoDataUrl?:       string
+  vehicleRegDocDataUrl?:      string
+  roadworthinessDataUrl?:     string
+  insuranceDataUrl?:          string
+
+  // Driving licence (required for motorised vehicles)
+  licenceNumber?:      string
+  licenceClass?:       string
+  licenceIssueDate?:   string
+  licenceExpiryDate?:  string
+  licenceFrontDataUrl?: string
+  licenceBackDataUrl?:  string
+}
+
 export async function completeRiderOnboarding(
   userId: string,
-  data: {
-    nationalId: string
-    plateNumber: string
-    area: string
-    photoDataUrl?: string
-  },
+  data: RiderOnboardingData,
 ): Promise<SafeUser | null> {
   const [updated] = await db
     .update(users)
     .set({
-      nationalId: data.nationalId.trim(),
-      plateNumber: data.plateNumber.trim(),
-      area: data.area,
+      area:         data.area,
       photoDataUrl: data.photoDataUrl ?? null,
-      riderStatus: 'pending',
+      riderStatus:  'pending',
+
+      nationalId:     data.nationalId.trim(),
+      idFrontDataUrl: data.idFrontDataUrl,
+      idBackDataUrl:  data.idBackDataUrl,
+
+      vehicleType:                data.vehicleType,
+      plateNumber:                data.plateNumber?.trim() ?? null,
+      vehicleRegistrationNumber:  data.vehicleRegistrationNumber?.trim() ?? null,
+      vehiclePhotoDataUrl:        data.vehiclePhotoDataUrl ?? null,
+      vehicleRegDocDataUrl:       data.vehicleRegDocDataUrl ?? null,
+      roadworthinessDataUrl:      data.roadworthinessDataUrl ?? null,
+      insuranceDataUrl:           data.insuranceDataUrl ?? null,
+
+      licenceNumber:      data.licenceNumber?.trim() ?? null,
+      licenceClass:       data.licenceClass?.trim() ?? null,
+      licenceIssueDate:   data.licenceIssueDate ?? null,
+      licenceExpiryDate:  data.licenceExpiryDate ?? null,
+      licenceFrontDataUrl: data.licenceFrontDataUrl ?? null,
+      licenceBackDataUrl:  data.licenceBackDataUrl ?? null,
     })
     .where(eq(users.id, userId))
     .returning()

@@ -7,10 +7,23 @@ import type { SafeUser } from '@/lib/auth/types'
 
 import { useAuth } from './auth-provider'
 
+/**
+ * A rider is considered onboarded when they have submitted the minimum
+ * required documents: national ID number + front photo of ID card.
+ * Without these they should be on /onboarding/rider, not /rider/pending.
+ */
+export function riderIsOnboarded(user: SafeUser): boolean {
+  return !!(user.nationalId && user.idFrontDataUrl)
+}
+
 /** Where each role lands after auth. */
 export function homeForRole(user: SafeUser): string {
   if (user.role === 'seller') return '/dashboard'
-  if (user.role === 'rider') return '/rider/pending'
+  if (user.role === 'rider') {
+    // Send to onboarding if documents haven't been submitted yet
+    return riderIsOnboarded(user) ? '/rider/pending' : '/onboarding/rider'
+  }
+  if (user.role === 'delivery_company') return '/company'
   return '/admin'
 }
 

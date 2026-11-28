@@ -75,7 +75,7 @@ export function AstraLogo({
         width={w}
         height={h}
         priority
-        style={{ width: w, height: h }}
+        style={{ height: h, width: 'auto' }}
       />
     </Link>
   )

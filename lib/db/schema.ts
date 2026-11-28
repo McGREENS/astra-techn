@@ -38,15 +38,37 @@ export const users = sqliteTable("users", {
   // Base64 data URL — store logo uploaded from settings page.
   logoDataUrl: text("logo_data_url"),
 
-  // --- rider onboarding (filled in at /onboarding/rider) ---
-  nationalId: text("national_id"),
-  plateNumber: text("plate_number"),
-  area: text("area"),
-  // Base64 data URL for now; move to object storage when it grows.
-  photoDataUrl: text("photo_data_url"),
+  // --- rider onboarding ---
+  nationalId:   text("national_id"),
+  plateNumber:  text("plate_number"),
+  area:         text("area"),
+  photoDataUrl: text("photo_data_url"),   // profile photo
+
   riderStatus: text("rider_status", {
     enum: ["pending", "approved", "suspended"],
   }),
+
+  // Vehicle
+  vehicleType: text("vehicle_type"), // see VEHICLE_TYPES constant
+
+  // ID document
+  idFrontDataUrl: text("id_front_data_url"),
+  idBackDataUrl:  text("id_back_data_url"),
+
+  // Driving licence (mandatory for motorised vehicles)
+  licenceNumber:      text("licence_number"),
+  licenceClass:       text("licence_class"),
+  licenceIssueDate:   text("licence_issue_date"),   // ISO date string
+  licenceExpiryDate:  text("licence_expiry_date"),  // ISO date string
+  licenceFrontDataUrl: text("licence_front_data_url"),
+  licenceBackDataUrl:  text("licence_back_data_url"),
+
+  // Vehicle documentation (mandatory for motorised vehicles)
+  vehicleRegistrationNumber:  text("vehicle_registration_number"),
+  vehiclePhotoDataUrl:        text("vehicle_photo_data_url"),
+  vehicleRegDocDataUrl:       text("vehicle_reg_doc_data_url"),
+  roadworthinessDataUrl:      text("roadworthiness_data_url"),
+  insuranceDataUrl:           text("insurance_data_url"),
 
   // --- delivery company link (riders belong to a company) ---
   companyId: text("company_id"), // references users.id where role = 'delivery_company'

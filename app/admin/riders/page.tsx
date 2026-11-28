@@ -144,18 +144,47 @@ export default function AdminRidersPage() {
               }
             </div>
             <div className="flex flex-col divide-y divide-[#E9E9EA] text-sm flex-1 overflow-y-auto">
+              {/* Basic info */}
               {[
                 ['Name',        selected.name],
                 ['Email',       selected.email],
                 ['Phone',       selected.phone ?? '—'],
                 ['Area',        selected.area ?? '—'],
-                ['National ID', selected.nationalId ?? '—'],
+                ['Vehicle',     selected.vehicleType?.replace(/_/g,' ') ?? '—'],
                 ['Plate',       selected.plateNumber ?? '—'],
+                ['Reg. number', selected.vehicleRegistrationNumber ?? '—'],
+                ['National ID', selected.nationalId ?? '—'],
+                ['Licence no.', selected.licenceNumber ?? '—'],
+                ['Licence class', selected.licenceClass ?? '—'],
+                ['Licence issued', selected.licenceIssueDate ?? '—'],
+                ['Licence expiry', selected.licenceExpiryDate ?? '—'],
                 ['Joined',      fmtDate(selected.createdAt)],
               ].map(([label, value]) => (
                 <div key={label} className="flex items-start justify-between gap-2 px-5 py-3">
                   <span className="text-xs font-medium uppercase tracking-widest text-[#C9CACD] shrink-0">{label}</span>
                   <span className="text-right text-[#0B0B0D] break-all">{value}</span>
+                </div>
+              ))}
+
+              {/* Document photos */}
+              {[
+                ['Profile',         selected.photoDataUrl],
+                ['ID front',        selected.idFrontDataUrl],
+                ['ID back',         selected.idBackDataUrl],
+                ['Licence front',   selected.licenceFrontDataUrl],
+                ['Licence back',    selected.licenceBackDataUrl],
+                ['Vehicle photo',   selected.vehiclePhotoDataUrl],
+                ['Reg. document',   selected.vehicleRegDocDataUrl],
+                ['Roadworthiness',  selected.roadworthinessDataUrl],
+                ['Insurance',       selected.insuranceDataUrl],
+              ].filter(([, url]) => url).map(([label, url]) => (
+                <div key={label as string} className="px-5 py-3">
+                  <p className="mb-1.5 text-xs font-medium uppercase tracking-widest text-[#C9CACD]">
+                    {label as string}
+                  </p>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={url as string} alt={label as string}
+                    className="w-full object-cover ring-1 ring-[#E9E9EA]" />
                 </div>
               ))}
             </div>

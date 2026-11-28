@@ -70,6 +70,15 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Chart colour tokens — used by recharts via CSS variables */
+:root {
+  --chart-1: #0B0B0D;
+  --chart-2: #3A3D44;
+  --chart-3: #8D8E91;
+  --chart-4: #C9CACD;
+  --chart-5: #E9E9EA;
+}
+
 /* Brand type scale */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-montserrat), 'Montserrat', Arial, Helvetica, sans-serif;
@@ -106,6 +115,15 @@ button, a, input, select, textarea { font: inherit; }
   );
 }
 .hero-grid > * { position: relative; z-index: 1; }
+
+/* Chart colour tokens — used by recharts via CSS variables */
+:root {
+  --chart-1: #0B0B0D;   /* Obsidian */
+  --chart-2: #3A3D44;   /* Graphite */
+  --chart-3: #8D8E91;   /* Chrome */
+  --chart-4: #C9CACD;   /* Silver */
+  --chart-5: #E9E9EA;   /* Platinum */
+}
 
 /* Chrome hairline — brand: one chrome rule per page, never a fill */
 .chrome-rule {

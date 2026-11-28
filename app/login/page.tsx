@@ -17,6 +17,7 @@ import { PasswordField } from '@/components/auth/password-field'
 import { SubmitButton } from '@/components/auth/submit-button'
 import { Input } from '@/components/ui/input'
 import { logIn } from '@/lib/auth/actions'
+import { homeForRole } from '@/components/auth/guards'
 
 const schema = z.object({
   email: z.string().email('Enter a valid email'),
@@ -50,13 +51,7 @@ export default function LoginPage() {
       return
     }
     await refresh()
-    const dest =
-      res.user.role === 'seller'
-        ? '/dashboard'
-        : res.user.role === 'rider'
-          ? '/rider/pending'
-          : '/admin'
-    router.push(dest)
+    router.push(homeForRole(res.user))
   }
 
   const { errors } = form.formState

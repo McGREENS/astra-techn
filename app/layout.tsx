@@ -40,7 +40,11 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={montserrat.variable}>
-      <body className="antialiased">
+      {/* suppressHydrationWarning silences attribute mismatches caused by
+          browser extensions (e.g. Bitwarden, LastPass) that inject their own
+          attributes into the DOM before React hydrates. This is safe — it only
+          suppresses warnings on the body element, not on any child content. */}
+      <body className="antialiased" suppressHydrationWarning>
         <AuthProvider>{children}</AuthProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

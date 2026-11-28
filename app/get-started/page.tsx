@@ -1,7 +1,7 @@
 ﻿'use client'
 
 import Link from 'next/link'
-import { ArrowLeft, ArrowRight, Store, Truck } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bike, Store, Truck } from 'lucide-react'
 
 import { AuthLayout } from '@/components/auth/auth-layout'
 import { useRequireGuest } from '@/components/auth/guards'
@@ -14,12 +14,9 @@ export default function GetStartedPage() {
   return (
     <AuthLayout
       title="Get started"
-      subtitle="Create a seller account to start accepting delivery orders."
+      subtitle="Choose how you'll use Astra."
       footer={
-        <Link
-          href="/login"
-          className="font-medium text-[#0B0B0D] hover:text-[#3A3D44]"
-        >
+        <Link href="/login" className="font-medium text-[#0B0B0D] hover:text-[#3A3D44]">
           Already have an account? Log in{' '}
           <ArrowRight size={13} className="ml-0.5 inline" />
         </Link>
@@ -27,7 +24,7 @@ export default function GetStartedPage() {
     >
       <div className="grid gap-3">
 
-        {/* Seller — the only public signup path */}
+        {/* Seller */}
         <Link
           href="/signup/seller"
           className="group flex items-center gap-4 border border-[#E9E9EA] bg-white p-5 transition hover:border-[#8D8E91]"
@@ -44,31 +41,43 @@ export default function GetStartedPage() {
           <ArrowRight size={16} className="ml-auto shrink-0 text-[#C9CACD] transition group-hover:text-[#0B0B0D]" />
         </Link>
 
-        {/* Delivery company — not a public signup, directs to contact */}
-        <div className="flex items-center gap-4 border border-dashed border-[#E9E9EA] bg-[#F9F9FA] p-5">
-          <span className="grid size-11 shrink-0 place-items-center border border-[#E9E9EA] bg-white text-[#C9CACD]">
+        {/* Rider */}
+        <Link
+          href="/signup/rider"
+          className="group flex items-center gap-4 border border-[#E9E9EA] bg-white p-5 transition hover:border-[#8D8E91]"
+        >
+          <span className="grid size-11 shrink-0 place-items-center border border-[#E9E9EA] bg-[#F9F9FA] text-[#0B0B0D]">
+            <Bike size={20} />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-base font-medium text-[#0B0B0D]">I&rsquo;m a rider</span>
+            <span className="mt-0.5 block text-sm text-[#8D8E91]">
+              Get steady delivery jobs in your area with clear pickup and drop-off details.
+            </span>
+          </span>
+          <ArrowRight size={16} className="ml-auto shrink-0 text-[#C9CACD] transition group-hover:text-[#0B0B0D]" />
+        </Link>
+
+        {/* Delivery company — links to the contact form on the landing page */}
+        <a
+          href="/#waitlist"
+          className="group flex items-center gap-4 border border-dashed border-[#E9E9EA] bg-[#F9F9FA] p-5 transition hover:border-[#8D8E91]"
+        >
+          <span className="grid size-11 shrink-0 place-items-center border border-[#E9E9EA] bg-white text-[#C9CACD] transition group-hover:text-[#8D8E91]">
             <Truck size={20} />
           </span>
           <span className="min-w-0">
-            <span className="block text-base font-medium text-[#8D8E91]">Delivery company</span>
+            <span className="block text-base font-medium text-[#8D8E91] transition group-hover:text-[#0B0B0D]">
+              Delivery company
+            </span>
             <span className="mt-0.5 block text-sm text-[#C9CACD]">
-              Delivery company accounts are set up by the Astra team.{' '}
-              <a
-                href="mailto:hello@astra.africa"
-                className="font-medium text-[#0B0B0D] hover:text-[#3A3D44] transition"
-              >
-                Contact us →
-              </a>
+              Partner with Astra to manage your rider fleet. Submit an enquiry and we&rsquo;ll set up your account.
             </span>
           </span>
-        </div>
+          <ArrowRight size={16} className="ml-auto shrink-0 text-[#E9E9EA] transition group-hover:text-[#C9CACD]" />
+        </a>
 
       </div>
-
-      {/* Rider note */}
-      <p className="mt-4 text-xs text-[#C9CACD]">
-        Riders are registered by their delivery company, not through this page.
-      </p>
 
       <div className="mt-5">
         <Link

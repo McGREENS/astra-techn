@@ -41,13 +41,19 @@ function Card({ title, desc, children }: { title: string; desc?: string; childre
 
 function UrlRow({ url, copied, onCopy, primary }: { url: string; copied: boolean; onCopy: () => void; primary?: boolean }) {
   return (
-    <div className="flex items-center gap-3 border border-[#E9E9EA] bg-[#F9F9FA] px-4 py-3">
-      <span className="min-w-0 flex-1 truncate font-mono text-sm text-[#0B0B0D]">{url}</span>
+    <div className={`flex items-center gap-3 border px-4 py-3 ${
+      primary
+        ? 'border-[#3A3D44] bg-[#0B0B0D]'
+        : 'border-[#E9E9EA] bg-[#F9F9FA]'
+    }`}>
+      <span className={`min-w-0 flex-1 truncate text-sm ${
+        primary ? 'text-white' : 'text-[#0B0B0D]'
+      }`}>{url}</span>
       <button
         onClick={onCopy}
         className={`shrink-0 inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs font-medium transition ${
           primary
-            ? 'border-[#0B0B0D] bg-[#0B0B0D] text-white hover:bg-[#3A3D44]'
+            ? 'border-white bg-white text-[#0B0B0D] hover:bg-[#E9E9EA]'
             : 'border-[#E9E9EA] bg-white text-[#0B0B0D] hover:bg-[#F9F9FA]'
         }`}
       >
