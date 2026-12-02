@@ -16,6 +16,7 @@ import { PageLoader } from '@/components/auth/page-loader'
 import { SubmitButton } from '@/components/auth/submit-button'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
+import { LogOut } from 'lucide-react'
 import { completeRiderOnboarding } from '@/lib/auth/actions'
 import { fileToResizedDataUrl } from '@/lib/image'
 
@@ -23,7 +24,24 @@ import { fileToResizedDataUrl } from '@/lib/image'
 /* Constants                                                           */
 /* ------------------------------------------------------------------ */
 
-const AREAS = ['Downtown','Westside','Eastside','Northside','Southside','Central'] as const
+const AREAS = [
+  'Ahafo',
+  'Ashanti',
+  'Bono',
+  'Bono East',
+  'Central',
+  'Eastern',
+  'Greater Accra',
+  'North East',
+  'Northern',
+  'Oti',
+  'Savannah',
+  'Upper East',
+  'Upper West',
+  'Volta',
+  'Western',
+  'Western North',
+] as const
 
 export const VEHICLE_TYPES = [
   { value: 'bicycle',       label: 'Bicycle',          wheels: 2, motorised: false },
@@ -186,8 +204,8 @@ function ErrorBanner({ message }: { message: string }) {
 
 export default function OnboardingRiderPage() {
   const { user, loading } = useRequireRole('rider')
-  const { refresh }       = useAuth()
-  const router            = useRouter()
+  const { refresh, logout } = useAuth()
+  const router              = useRouter()
 
   const [step, setStep]   = useState(0)
   const [submitting, setSubmitting] = useState(false)
@@ -338,6 +356,26 @@ export default function OnboardingRiderPage() {
       subtitle={subtitles[step]}
     >
       <div className="grid gap-5">
+        {/* Account switcher — lets a different rider log in without losing their own draft */}
+        <div className="flex items-center justify-between border border-[#E9E9EA] bg-[#F9F9FA] px-4 py-3">
+          <div className="min-w-0">
+            <p className="text-xs text-[#8D8E91]">Signed in as</p>
+            <p className="truncate text-sm font-medium text-[#0B0B0D]">{user.email}</p>
+          </div>
+          <button
+            type="button"
+            onClick={async () => {
+              if (draftKey) localStorage.removeItem(draftKey)
+              await logout()
+              router.push('/login')
+            }}
+            className="ml-4 flex shrink-0 items-center gap-1.5 text-xs font-medium text-[#8D8E91] hover:text-[#0B0B0D] transition"
+          >
+            <LogOut size={13} />
+            Log out
+          </button>
+        </div>
+
         {draftRestored && (
           <div className="flex items-center gap-2 border border-[#E9E9EA] bg-[#F9F9FA] px-4 py-3 text-sm text-[#8D8E91]">
             <CheckCircle2 size={15} className="shrink-0 text-[#3A3D44]" />

@@ -4,17 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import {
-  Camera,
-  CheckCircle2,
-  ExternalLink,
-  LayoutDashboard, Package,
-  Link2,
-  MapPin,
-  Settings,
-  Store,
-  Tag,
-} from 'lucide-react'
+import { Briefcase, Camera, CheckCircle2, ExternalLink, LayoutDashboard, Link2, MapPin, Package, Settings, Store, Tag } from 'lucide-react'
 
 import { useRequireRole } from '@/components/auth/guards'
 import { PageLoader } from '@/components/auth/page-loader'
@@ -54,6 +44,7 @@ type FormValues = z.infer<typeof schema>
 const SELLER_NAV: NavItem[] = [
   { label: 'Dashboard',  href: '/dashboard',          icon: LayoutDashboard, exact: true },
   { label: 'Products',   href: '/dashboard/products', icon: Package },
+  { label: 'Services',   href: '/dashboard/services', icon: Briefcase },
   { label: 'Order link', href: '/dashboard/link',     icon: Link2 },
   { label: 'Settings',   href: '/dashboard/settings', icon: Settings },
 ]
@@ -466,4 +457,6 @@ export default function SettingsPage() {
     </DashboardShell>
   )
 }
+
+
 

@@ -224,3 +224,49 @@ export const products = sqliteTable('products', {
 
 export type Product    = typeof products.$inferSelect
 export type NewProduct = typeof products.$inferInsert
+
+/* ------------------------------------------------------------------ */
+/* Services (seller catalogue — intangible offerings)                 */
+/* ------------------------------------------------------------------ */
+
+export type PricingModel  = 'fixed' | 'hourly' | 'from'
+export type DeliveryType  = 'to_customer' | 'at_location' | 'remote'
+
+export const services = sqliteTable('services', {
+  id: text('id')
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+
+  sellerId: text('seller_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+
+  name:        text('name').notNull(),
+  category:    text('category').notNull(),
+  description: text('description'),
+  imageDataUrl: text('image_data_url'),
+
+  pricingModel: text('pricing_model', {
+    enum: ['fixed', 'hourly', 'from'],
+  }).notNull().default('fixed'),
+
+  price: integer('price').notNull().default(0), // cents; 0 = quote-based
+
+  deliveryType: text('delivery_type', {
+    enum: ['to_customer', 'at_location', 'remote'],
+  }).notNull().default('to_customer'),
+
+  serviceArea:        text('service_area'),
+  estimatedDuration:  text('estimated_duration'),  // e.g. "1 hour", "Half day"
+  inclusions:         text('inclusions'),           // JSON array of strings
+
+  available: integer('available', { mode: 'boolean' }).notNull().default(true),
+  position:  integer('position').notNull().default(0),
+
+  createdAt: integer('created_at', { mode: 'timestamp' })
+    .notNull()
+    .default(sql`(unixepoch())`),
+})
+
+export type Service    = typeof services.$inferSelect
+export type NewService = typeof services.$inferInsert

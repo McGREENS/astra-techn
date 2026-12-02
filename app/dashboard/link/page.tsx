@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import QRCode from 'qrcode'
-import { Check, Copy, Download, ExternalLink, LayoutDashboard, Package, Link2, MessageCircle, Settings, Share2 } from 'lucide-react'
+import { Briefcase, Check, Copy, Download, ExternalLink, LayoutDashboard, Package, Link2, MessageCircle, Settings, Share2 } from 'lucide-react'
 import { siteUrl, displayUrl as displayUrlFn } from '@/lib/site-url'
 
 import { useRequireRole } from '@/components/auth/guards'
@@ -13,6 +13,7 @@ import type { NavItem } from '@/components/dashboard/sidebar'
 const SELLER_NAV: NavItem[] = [
   { label: 'Dashboard',  href: '/dashboard',          icon: LayoutDashboard, exact: true },
   { label: 'Products',   href: '/dashboard/products', icon: Package },
+  { label: 'Services',   href: '/dashboard/services', icon: Briefcase },
   { label: 'Order link', href: '/dashboard/link',     icon: Link2 },
   { label: 'Settings',   href: '/dashboard/settings', icon: Settings },
 ]
@@ -199,4 +200,6 @@ export default function OrderLinkPage() {
     </DashboardShell>
   )
 }
+
+
 

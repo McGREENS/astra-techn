@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { Copy, ExternalLink, LayoutDashboard, Package, Link2, Plus, Settings } from 'lucide-react'
+import { Briefcase, Copy, ExternalLink, LayoutDashboard, Package, Link2, Plus, Settings } from 'lucide-react'
 
 import { useRequireRole } from '@/components/auth/guards'
 import { PageLoader } from '@/components/auth/page-loader'
@@ -18,6 +18,7 @@ import type { NavItem } from '@/components/dashboard/sidebar'
 const SELLER_NAV: NavItem[] = [
   { label: 'Dashboard',  href: '/dashboard',          icon: LayoutDashboard, exact: true },
   { label: 'Products',   href: '/dashboard/products', icon: Package },
+  { label: 'Services',   href: '/dashboard/services', icon: Briefcase },
   { label: 'Order link', href: '/dashboard/link',     icon: Link2 },
   { label: 'Settings',   href: '/dashboard/settings', icon: Settings },
 ]
@@ -174,6 +175,8 @@ export default function DashboardPage() {
     </DashboardShell>
   )
 }
+
+
 
 
 
