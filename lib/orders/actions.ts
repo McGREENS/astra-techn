@@ -147,7 +147,45 @@ export async function getSellerOrdersPerDay(
   }
 }
 
-/* ---------- Seller: cancel order ---------- */
+/* ---------- Seller: advance order status ---------- */
+
+export async function sellerAdvanceOrder(
+  orderId: string,
+  sellerId: string,
+  to: Extract<OrderStatus, 'assigned' | 'picked_up' | 'delivered'>,
+): Promise<{ ok: boolean; error?: string }> {
+  const allowed: Record<typeof to, OrderStatus> = {
+    assigned:  'pending',
+    picked_up: 'assigned',
+    delivered: 'picked_up',
+  }
+  const result = await db
+    .update(orders)
+    .set({ status: to, updatedAt: new Date() })
+    .where(
+      and(
+        eq(orders.id, orderId),
+        eq(orders.sellerId, sellerId),
+        eq(orders.status, allowed[to]),
+      ),
+    )
+    .returning({ id: orders.id })
+  if (!result.length) return { ok: false, error: 'Could not update order — status may have already changed.' }
+  return { ok: true }
+}
+
+/* ---------- Customer: get live order status ---------- */
+
+export async function getOrderStatus(
+  orderId: string,
+): Promise<{ status: OrderStatus; updatedAt: Date | null } | null> {
+  const [row] = await db
+    .select({ status: orders.status, updatedAt: orders.updatedAt })
+    .from(orders)
+    .where(eq(orders.id, orderId))
+    .limit(1)
+  return row ?? null
+}
 
 export async function cancelOrder(
   orderId: string,

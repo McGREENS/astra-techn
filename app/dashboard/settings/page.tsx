@@ -17,7 +17,7 @@ import { updateSellerSettings } from '@/lib/seller/actions'
 import { useAuth } from '@/components/auth/auth-provider'
 import { fileToResizedDataUrl } from '@/lib/image'
 import { displayUrl as displayUrlFn } from '@/lib/site-url'
-import type { NavItem } from '@/components/dashboard/sidebar'
+import { SELLER_NAV } from '@/components/dashboard/seller-nav'
 
 /* ------------------------------------------------------------------ */
 
@@ -41,13 +41,6 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-const SELLER_NAV: NavItem[] = [
-  { label: 'Dashboard',  href: '/dashboard',          icon: LayoutDashboard, exact: true },
-  { label: 'Products',   href: '/dashboard/products', icon: Package },
-  { label: 'Services',   href: '/dashboard/services', icon: Briefcase },
-  { label: 'Order link', href: '/dashboard/link',     icon: Link2 },
-  { label: 'Settings',   href: '/dashboard/settings', icon: Settings },
-]
 
 /* ------------------------------------------------------------------ */
 /* Store preview card � shown on the right column                     */

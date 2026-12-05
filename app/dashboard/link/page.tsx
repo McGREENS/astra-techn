@@ -8,15 +8,8 @@ import { siteUrl, displayUrl as displayUrlFn } from '@/lib/site-url'
 import { useRequireRole } from '@/components/auth/guards'
 import { PageLoader } from '@/components/auth/page-loader'
 import { DashboardShell } from '@/components/dashboard/dashboard-shell'
-import type { NavItem } from '@/components/dashboard/sidebar'
+import { SELLER_NAV } from '@/components/dashboard/seller-nav'
 
-const SELLER_NAV: NavItem[] = [
-  { label: 'Dashboard',  href: '/dashboard',          icon: LayoutDashboard, exact: true },
-  { label: 'Products',   href: '/dashboard/products', icon: Package },
-  { label: 'Services',   href: '/dashboard/services', icon: Briefcase },
-  { label: 'Order link', href: '/dashboard/link',     icon: Link2 },
-  { label: 'Settings',   href: '/dashboard/settings', icon: Settings },
-]
 
 function useCopy(text: string) {
   const [copied, setCopied] = useState(false)
