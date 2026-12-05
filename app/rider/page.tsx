@@ -48,10 +48,17 @@ function AvailableCard({
   }
 
   return (
-    <div className=" border border-[#E9E9EA] bg-white p-5">
+    <div className="border border-[#E9E9EA] bg-white p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="font-semibold text-[#0B0B0D]">{order.customerName}</p>
+          <div className="flex items-center gap-2">
+            {order.sellerName && (
+              <span className="text-xs font-semibold uppercase tracking-widest text-[#8D8E91]">
+                {order.sellerName}
+              </span>
+            )}
+          </div>
+          <p className="mt-0.5 font-semibold text-[#0B0B0D]">{order.customerName}</p>
           <p className="mt-0.5 text-sm text-[#8D8E91] truncate">{order.deliveryAddress}</p>
           {order.note && (
             <p className="mt-1 text-xs text-[#C9CACD] italic">{order.note}</p>
@@ -60,20 +67,19 @@ function AvailableCard({
         <span className="shrink-0 text-xs text-[#C9CACD]">{fmtDate(order.createdAt)}</span>
       </div>
 
-      {/* Seller pickup address */}
       {order.sellerPickupAddress && (
-        <div className="mt-3 flex items-start gap-2  bg-[#F9F9FA] px-3 py-2.5">
-          <span className="mt-0.5 text-xs font-bold uppercase tracking-wider text-[#C9CACD]">Pickup</span>
+        <div className="mt-3 flex items-start gap-2 bg-[#F9F9FA] border border-[#E9E9EA] px-3 py-2.5">
+          <span className="mt-0.5 text-xs font-bold uppercase tracking-wider text-[#C9CACD]">Collect from</span>
           <p className="text-xs font-medium text-[#8D8E91] truncate">{order.sellerPickupAddress}</p>
         </div>
       )}
 
       <div className="mt-4 flex items-center justify-between gap-3">
-        <OrderStatusBadge status={order.status} />
+        <span className="text-xs font-medium text-[#8D8E91]">Ready for collection</span>
         <button
           onClick={accept}
           disabled={loading}
-          className="border border-[#0B0B0D] bg-[#0B0B0D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#152f60] disabled:opacity-60 transition"
+          className="border border-[#0B0B0D] bg-[#0B0B0D] px-4 py-2 text-sm font-medium text-white hover:bg-[#3A3D44] disabled:opacity-60 transition"
         >
           {loading ? 'Accepting…' : 'Accept job'}
         </button>
@@ -86,7 +92,7 @@ function MyOrderCard({ order, onAdvanced }: { order: OrderWithSeller; onAdvanced
   const [loading, setLoading] = useState(false)
 
   const nextStep: { label: string; to: 'picked_up' | 'delivered' } | null =
-    order.status === 'assigned'  ? { label: 'Mark as picked up', to: 'picked_up' } :
+    order.status === 'assigned'  ? { label: 'Mark as collected', to: 'picked_up' } :
     order.status === 'picked_up' ? { label: 'Mark as delivered', to: 'delivered' } :
     null
 
@@ -99,10 +105,15 @@ function MyOrderCard({ order, onAdvanced }: { order: OrderWithSeller; onAdvanced
   }
 
   return (
-    <div className=" border border-[#E9E9EA] bg-white p-5">
+    <div className="border border-[#E9E9EA] bg-white p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="font-semibold text-[#0B0B0D]">{order.customerName}</p>
+          {order.sellerName && (
+            <span className="text-xs font-semibold uppercase tracking-widest text-[#8D8E91]">
+              {order.sellerName}
+            </span>
+          )}
+          <p className="mt-0.5 font-semibold text-[#0B0B0D]">{order.customerName}</p>
           <p className="mt-0.5 text-sm text-[#8D8E91] truncate">{order.deliveryAddress}</p>
           {order.note && (
             <p className="mt-1 text-xs text-[#C9CACD] italic">{order.note}</p>
@@ -111,33 +122,35 @@ function MyOrderCard({ order, onAdvanced }: { order: OrderWithSeller; onAdvanced
         <span className="shrink-0 text-xs text-[#C9CACD]">{fmtDate(order.createdAt)}</span>
       </div>
 
-      {/* Pickup address (shown until picked up) */}
+      {/* Collect from — show until picked up */}
       {order.sellerPickupAddress && order.status === 'assigned' && (
-        <div className="mt-3 flex items-start gap-2  bg-[#F9F9FA] px-3 py-2.5">
-          <span className="mt-0.5 shrink-0 text-xs font-bold uppercase tracking-wider text-[#C9CACD]">Pickup</span>
+        <div className="mt-3 flex items-start gap-2 bg-[#F9F9FA] border border-[#E9E9EA] px-3 py-2.5">
+          <span className="mt-0.5 shrink-0 text-xs font-bold uppercase tracking-wider text-[#C9CACD]">Collect from</span>
           <p className="text-xs font-medium text-[#8D8E91] truncate">{order.sellerPickupAddress}</p>
         </div>
       )}
 
-      {/* Customer phone — tap to call */}
+      {/* Customer phone */}
       <a
         href={`tel:${order.customerPhone}`}
-        className="mt-3 flex items-center gap-2  border border-[#E9E9EA] px-3 py-2.5 text-sm font-semibold text-[#0B0B0D] hover:bg-[#F9F9FA] transition"
+        className="mt-3 flex items-center gap-2 border border-[#E9E9EA] px-3 py-2.5 text-sm font-medium text-[#0B0B0D] hover:bg-[#F9F9FA] transition"
       >
-        <span className="text-[#0B0B0D]">📞</span>
+        <span>📞</span>
         {order.customerPhone}
       </a>
 
       <div className="mt-4 flex items-center justify-between gap-3">
         <OrderStatusBadge status={order.status} />
-        {nextStep && (
+        {nextStep ? (
           <button
             onClick={advance}
             disabled={loading}
-            className="border border-[#0B0B0D] bg-[#0B0B0D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#3A3D44] disabled:opacity-60 transition"
+            className="border border-[#0B0B0D] bg-[#0B0B0D] px-4 py-2 text-sm font-medium text-white hover:bg-[#3A3D44] disabled:opacity-60 transition"
           >
-            {loading ? '…' : nextStep.label}
+            {loading ? 'Updating…' : nextStep.label}
           </button>
+        ) : order.status === 'delivered' && (
+          <span className="text-xs font-medium text-emerald-600">✓ Delivered</span>
         )}
       </div>
     </div>
@@ -175,6 +188,7 @@ export default function RiderPage() {
     const order = available.find((o) => o.id === orderId)
     if (!order) return
     setAvailable((prev) => prev.filter((o) => o.id !== orderId))
+    // Status stays 'assigned', riderId is now set
     setMine((prev) => [
       { ...order, riderId: user.id, status: 'assigned' as const },
       ...prev,

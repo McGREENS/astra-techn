@@ -231,10 +231,15 @@ export async function acceptOrder(
   orderId: string,
   riderId: string,
 ): Promise<{ ok: boolean }> {
+  // Rider claims an assigned (seller-accepted) order that has no rider yet
   const result = await db
     .update(orders)
-    .set({ riderId, status: 'assigned', updatedAt: new Date() })
-    .where(and(eq(orders.id, orderId), eq(orders.status, 'pending')))
+    .set({ riderId, updatedAt: new Date() })
+    .where(and(
+      eq(orders.id, orderId),
+      eq(orders.status, 'assigned'),
+      sql`${orders.riderId} IS NULL`,
+    ))
     .returning({ id: orders.id })
   return { ok: result.length > 0 }
 }
@@ -274,7 +279,6 @@ export async function getAvailableOrdersWithSeller(): Promise<OrderWithSeller[]>
 
   const rows = await db
     .select({
-      // all order columns
       id:              orders.id,
       sellerId:        orders.sellerId,
       riderId:         orders.riderId,
@@ -285,13 +289,13 @@ export async function getAvailableOrdersWithSeller(): Promise<OrderWithSeller[]>
       note:            orders.note,
       createdAt:       orders.createdAt,
       updatedAt:       orders.updatedAt,
-      // seller columns
       sellerPickupAddress: users.pickupAddress,
       sellerName:          users.businessName,
     })
     .from(orders)
     .leftJoin(users, eq(orders.sellerId, users.id))
-    .where(eq(orders.status, 'pending'))
+    // Show orders the seller has accepted (assigned) with no rider yet claimed
+    .where(and(eq(orders.status, 'assigned'), sql`${orders.riderId} IS NULL`))
     .orderBy(desc(orders.createdAt))
 
   return rows as OrderWithSeller[]
