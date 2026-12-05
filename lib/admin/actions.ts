@@ -198,6 +198,14 @@ export async function getAllRiders(): Promise<SafeUser[]> {
   return rows.map(sanitize)
 }
 
+export async function getRiderById(id: string): Promise<SafeUser | null> {
+  const [row] = await db
+    .select().from(users)
+    .where(eq(users.id, id))
+    .limit(1)
+  return row ? sanitize(row) : null
+}
+
 export async function adminSetRiderStatus(
   id: string,
   status: 'approved' | 'suspended' | 'pending',
