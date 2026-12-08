@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { LogOut } from 'lucide-react'
 import { completeRiderOnboarding } from '@/lib/auth/actions'
+import { joinCompany } from '@/lib/company/actions'
 import { fileToResizedDataUrl } from '@/lib/image'
 
 /* ------------------------------------------------------------------ */
@@ -65,9 +66,10 @@ function isMotorised(v: VehicleValue | ''): boolean {
 /* ------------------------------------------------------------------ */
 
 interface FormData {
-  // Step 1 — personal
+  // Step 0 — personal
   area:          string
   photoDataUrl:  string | null
+  companyCode:   string   // optional — joins a delivery company if provided
 
   // Step 2 — identity
   nationalId:     string
@@ -214,7 +216,7 @@ export default function OnboardingRiderPage() {
   const [draftRestored, setDraftRestored] = useState(false)
 
   const EMPTY_DATA: FormData = {
-    area: '', photoDataUrl: null,
+    area: '', photoDataUrl: null, companyCode: '',
     nationalId: '', idFrontDataUrl: null, idBackDataUrl: null,
     vehicleType: '',
     licenceNumber: '', licenceClass: '', licenceIssueDate: '', licenceExpiryDate: '',
@@ -303,6 +305,17 @@ export default function OnboardingRiderPage() {
     if (!data.vehicleType) return
 
     setSubmitting(true)
+
+    // If a company code was entered, validate and join before onboarding
+    if (data.companyCode.trim()) {
+      const joinRes = await joinCompany(user.id, data.companyCode.trim())
+      if (!joinRes.ok) {
+        setFieldError(joinRes.error ?? 'Invalid company code.')
+        setSubmitting(false)
+        return
+      }
+    }
+
     await completeRiderOnboarding(user.id, {
       area:          data.area,
       photoDataUrl:  data.photoDataUrl ?? undefined,
@@ -398,6 +411,17 @@ export default function OnboardingRiderPage() {
                 <option value="" disabled>Select an area</option>
                 {AREAS.map(a => <option key={a} value={a}>{a}</option>)}
               </Select>
+            </Field>
+            <Field label="Company code" htmlFor="companyCode" optional
+              hint="If you are joining a delivery company, enter their 8-character code. Leave blank if you are an independent rider.">
+              <Input
+                id="companyCode"
+                value={data.companyCode}
+                onChange={e => set('companyCode', e.target.value.toUpperCase())}
+                placeholder="e.g. AB12CD34"
+                maxLength={8}
+                className="font-mono tracking-widest uppercase"
+              />
             </Field>
           </>
         )}
